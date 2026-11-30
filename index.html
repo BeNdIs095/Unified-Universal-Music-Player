@@ -1,216 +1,209 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0f">
 <title>unified — Music Player without limits</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#0b0b0f;
-    --bg-2:#121218;
-    --bg-3:#181820;
-    --text:#ffffff;
-    --text-dim:#9b9baa;
-    --text-muted:#6b6b7b;
-    --accent:#b8f36b;
-    --accent-2:#d5ff9c;
-    --border:#23232e;
-    --player-h:88px;
-    --radius:4px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{
-    font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-    background:var(--bg);color:var(--text);overflow:hidden;
-    -webkit-font-smoothing:antialiased;
-  }
-  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
-  img{display:block;max-width:100%}
+:root{
+  --bg:#0b0b0f;
+  --bg-2:#121218;
+  --bg-3:#181820;
+  --text:#ffffff;
+  --text-dim:#9b9baa;
+  --text-muted:#6b6b7b;
+  --accent:#b8f36b;
+  --accent-2:#d5ff9c;
+  --border:#23232e;
+  --player-h:88px;
+  --radius:4px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg);color:var(--text);overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+img{display:block;max-width:100%}
+input,select{font-family:inherit}
 
-  .app{
-    display:grid;
-    grid-template-columns:220px 1fr;
-    grid-template-rows:1fr var(--player-h);
-    height:100vh;
-  }
-  .sidebar{
-    grid-row:1/3;
-    background:var(--bg-2);
-    border-right:1px solid var(--border);
-    padding:20px 14px;
-    display:flex;flex-direction:column;gap:24px;
-  }
-  .brand{font-size:22px;font-weight:800;letter-spacing:-.5px}
-  .brand span{color:var(--accent)}
-  .nav{display:flex;flex-direction:column;gap:4px}
-  .nav button{
-    display:flex;align-items:center;gap:10px;
-    padding:10px 12px;border-radius:var(--radius);
-    color:var(--text-dim);font-size:14px;font-weight:500;
-    text-align:left;
-  }
-  .nav button:hover,.nav button.active{background:var(--bg-3);color:var(--text)}
-  .nav .ico{width:18px;text-align:center}
-  .side-note{margin-top:auto;font-size:11px;color:var(--text-muted);line-height:1.5}
+/* dynamic background */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 20% 15%,var(--dyn-a,#0b0b0f) 0%,transparent 45%),radial-gradient(ellipse at 80% 80%,var(--dyn-b,#121218) 0%,transparent 50%),var(--bg);transition:background .8s ease}
+.bg::before{content:"";position:absolute;inset:-15%;background-image:var(--cover,none);background-size:cover;background-position:center;filter:blur(90px) saturate(1.25);opacity:.18;transform:scale(1.1);transition:opacity .8s ease}
+.bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 25% 20%,rgba(184,243,107,.08),transparent 55%),linear-gradient(180deg,rgba(11,11,15,.55),rgba(11,11,15,.92))}
+.app{position:relative;z-index:1}
+.main{background:transparent}
 
-  .main{
-    overflow-y:auto;
-    background:var(--bg);
-    padding:24px 32px 40px;
-  }
-  .main-header{
-    display:flex;align-items:center;justify-content:space-between;
-    gap:16px;margin-bottom:24px;flex-wrap:wrap;
-  }
-  .main-header h1{font-size:28px;font-weight:800;letter-spacing:-.5px}
-  .add-row{display:flex;gap:8px;flex:1;max-width:520px}
-  .add-row input{
-    flex:1;padding:10px 12px;border-radius:var(--radius);
-    border:1px solid var(--border);background:var(--bg-3);color:var(--text);font-size:14px;
-  }
-  .add-row input:focus{outline:none;border-color:var(--accent)}
-  .btn{
-    padding:10px 16px;border-radius:var(--radius);
-    background:var(--accent);color:#0b0b0f;font-weight:700;font-size:13px;
-  }
-  .btn:hover{background:var(--accent-2)}
-  .btn.ghost{background:var(--bg-3);color:var(--text)}
-  .btn.ghost:hover{background:var(--border)}
+/* ---------- intro ---------- */
+.intro{
+  position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);pointer-events:none;
+}
+.intro.hide{opacity:0;transition:opacity .35s ease}
+.intro-title{font-size:clamp(48px,12vw,120px);font-weight:900;letter-spacing:-.05em;color:var(--accent);display:flex}
+.intro-title .letter,.intro-title .dot{display:inline-block;opacity:0}
+.intro-title .letter{transform:translateY(50px) scale(.4);animation:letterIn .55s cubic-bezier(.34,1.56,.64,1) forwards}
+.intro-title .dot{color:var(--accent-2);animation:dotIn .55s cubic-bezier(.34,1.56,.64,1) forwards}
+.intro-title.fall .letter{animation:letterOut .45s cubic-bezier(.6,.04,.75,.15) forwards}
+.intro-title.fall .dot{animation:dotOut .3s ease forwards}
+@keyframes letterIn{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dotIn{0%{opacity:0;transform:scale(0)}70%{opacity:1;transform:scale(1.25)}100%{opacity:1;transform:scale(1);text-shadow:0 0 28px var(--accent-2)}}
+@keyframes dotOut{to{opacity:0;transform:scale(.4)}}
+@keyframes letterOut{to{opacity:0;transform:translateY(120px) rotate(8deg)}}
 
-  .track-table{display:flex;flex-direction:column;gap:2px}
-  .track{
-    display:grid;grid-template-columns:40px 48px 1fr 140px 60px;
-    gap:12px;align-items:center;
-    padding:8px 12px;border-radius:var(--radius);
-    cursor:pointer;
-    border:1px solid transparent;
-  }
-  .track:hover{background:var(--bg-3)}
-  .track.playing{background:rgba(184,243,107,.08);border-color:rgba(184,243,107,.2)}
-  .track-num{color:var(--text-muted);font-size:13px;text-align:center;font-weight:600}
-  .track.playing .track-num{color:var(--accent)}
-  .track-cover{width:40px;height:40px;border-radius:var(--radius);object-fit:cover;background:var(--bg-3)}
-  .track-title{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .track.playing .track-title{color:var(--accent)}
-  .track-artist{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-  .track-source{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
-  .track-dur{font-size:12px;color:var(--text-muted);text-align:right}
+/* ---------- layout ---------- */
+.app{display:grid;grid-template-columns:230px 1fr;grid-template-rows:1fr var(--player-h);height:100vh}
+.sidebar{grid-row:1/3;background:var(--bg-2);border-right:1px solid var(--border);padding:20px 14px;display:flex;flex-direction:column;gap:20px;min-height:0}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.5px;padding:0 8px}
+.brand span{color:var(--accent)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius);color:var(--text-dim);font-size:14px;font-weight:500;text-align:left;transition:background .15s ease,color .15s ease,transform .12s ease}
+.nav button:hover,.nav button.active{background:var(--bg-3);color:var(--text)}
+.nav button:active{transform:scale(.98)}
+.nav .ico{width:18px;text-align:center}
+.playlists-nav{display:flex;flex-direction:column;gap:2px;overflow:auto;min-height:0}
+.playlists-nav .label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-muted);padding:4px 12px 6px}
+.playlists-nav button{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:var(--radius);color:var(--text-dim);font-size:13px;text-align:left}
+.playlists-nav button:hover,.playlists-nav button.active{background:var(--bg-3);color:var(--text)}
+.playlists-nav button small{color:var(--text-muted)}
+.side-note{margin-top:auto;font-size:11px;color:var(--text-muted);line-height:1.5;padding:0 8px}
 
-  .player{
-    grid-column:1/3;
-    background:var(--bg-2);
-    border-top:1px solid var(--border);
-    display:grid;
-    grid-template-columns:260px 1fr 180px;
-    align-items:center;padding:0 20px;gap:16px;
-  }
-  .np{display:flex;align-items:center;gap:12px;min-width:0}
-  .np-cover{width:56px;height:56px;border-radius:var(--radius);overflow:hidden;background:var(--bg-3);flex-shrink:0}
-  .np-cover img{width:100%;height:100%;object-fit:cover}
-  .np-title{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .np-artist{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.main{overflow-y:auto;padding:24px 32px 40px}
+.main-header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+.eyebrow{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:6px}
+.main-header h1{font-size:30px;font-weight:800;letter-spacing:-.8px}
+.main-header .meta{font-size:12px;color:var(--text-muted);margin-top:4px}
+.add-row{display:flex;gap:8px;flex:1;max-width:560px}
+.add-row input{flex:1;min-width:0;padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg-3);color:var(--text);font-size:13px}
+.add-row input:focus{outline:none;border-color:var(--accent)}
+.btn{padding:10px 14px;border-radius:var(--radius);background:var(--accent);color:#0b0b0f;font-weight:700;font-size:13px;white-space:nowrap;transition:background .15s ease,transform .12s ease,opacity .15s ease}
+.btn:hover{background:var(--accent-2);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--bg-3);color:var(--text)}
+.btn.ghost:hover{background:var(--border)}
+.btn.danger{background:#3a2024;color:#ffb3b3}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
 
-  .controls{display:flex;flex-direction:column;gap:6px;align-items:center;width:100%}
-  .buttons{display:flex;align-items:center;gap:12px}
-  .ctrl{width:32px;height:32px;border-radius:var(--radius);display:grid;place-items:center;color:var(--text-dim)}
-  .ctrl:hover{color:var(--text);background:var(--bg-3)}
-  .ctrl svg{width:16px;height:16px}
-  .ctrl.play{width:40px;height:40px;background:var(--accent);color:#0b0b0f}
-  .ctrl.play:hover{background:var(--accent-2)}
-  .progress-row{display:flex;align-items:center;gap:10px;width:100%;max-width:640px}
-  .time{font-size:11px;color:var(--text-muted);min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
-  .progress{flex:1;height:6px;background:var(--bg-3);border-radius:2px;cursor:pointer;overflow:hidden}
-  .progress-fill{height:100%;width:0%;background:var(--accent);border-radius:2px;transition:width .1s linear}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.toolbar select{padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg-3);color:var(--text);font-size:13px;min-width:180px}
 
-  .volume{display:flex;align-items:center;gap:8px}
-  .volume-track{flex:1;height:4px;background:var(--bg-3);border-radius:2px;cursor:pointer;overflow:hidden}
-  .volume-fill{height:100%;width:70%;background:var(--text-dim);border-radius:2px}
-  .volume:hover .volume-fill{background:var(--accent)}
+.track-table{display:flex;flex-direction:column;gap:2px}
+.track{display:grid;grid-template-columns:38px 44px 1fr 110px 60px 34px;gap:12px;align-items:center;padding:7px 10px;border-radius:var(--radius);border:1px solid transparent;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .12s ease}
+.track:hover{background:var(--bg-3);transform:translateX(2px)}
+.track:active{transform:scale(.995)}
+.track.playing{background:rgba(184,243,107,.08);border-color:rgba(184,243,107,.2)}
+.track-num{color:var(--text-muted);font-size:13px;text-align:center;font-weight:600}
+.track.playing .track-num{color:var(--accent)}
+.track-cover{width:40px;height:40px;border-radius:var(--radius);object-fit:cover;background:var(--bg-3);transition:transform .18s ease,box-shadow .18s ease}
+.track:hover .track-cover{transform:scale(1.06);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.track-title{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track.playing .track-title{color:var(--accent)}
+.track-artist{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.track-source{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px}
+.track-dur{font-size:12px;color:var(--text-muted);text-align:right;font-variant-numeric:tabular-nums}
+.track-del{width:28px;height:28px;border-radius:var(--radius);color:var(--text-muted);font-size:16px}
+.track-del:hover{background:var(--border);color:var(--text)}
+.empty{color:var(--text-muted);padding:32px;text-align:center;font-size:13px}
 
-  .empty{color:var(--text-muted);padding:32px;text-align:center}
+/* ---------- player ---------- */
+.player{grid-column:1/3;background:var(--bg-2);border-top:1px solid var(--border);display:grid;grid-template-columns:260px 1fr 180px;align-items:center;padding:0 20px;gap:16px}
+.np{display:flex;align-items:center;gap:12px;min-width:0}
+.np-cover{width:56px;height:56px;border-radius:var(--radius);overflow:hidden;background:var(--bg-3);flex-shrink:0}
+.np-cover img{width:100%;height:100%;object-fit:cover}
+.np-title{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-artist{font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.controls{display:flex;flex-direction:column;gap:6px;align-items:center;width:100%}
+.buttons{display:flex;align-items:center;gap:12px}
+.ctrl{width:32px;height:32px;border-radius:var(--radius);display:grid;place-items:center;color:var(--text-dim);transition:color .15s ease,background .15s ease,transform .12s ease}
+.ctrl:hover{color:var(--text);background:var(--bg-3);transform:translateY(-1px)}
+.ctrl:active{transform:scale(.92)}
+.ctrl svg{width:16px;height:16px}
+.ctrl.play{width:40px;height:40px;background:var(--accent);color:#0b0b0f}
+.ctrl.play:hover{background:var(--accent-2);transform:scale(1.05)}
+.ctrl.play:active{transform:scale(.95)}
+.ctrl.on{color:var(--accent)}
+.progress-row{display:flex;align-items:center;gap:10px;width:100%;max-width:640px}
+.time{font-size:11px;color:var(--text-muted);min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+.progress{flex:1;height:6px;background:var(--bg-3);border-radius:2px;cursor:pointer;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:var(--accent);border-radius:2px}
+.volume{display:flex;align-items:center;gap:8px}
+.volume-track{flex:1;height:4px;background:var(--bg-3);border-radius:2px;cursor:pointer;overflow:hidden}
+.volume-fill{height:100%;width:70%;background:var(--text-dim);border-radius:2px}
+.volume:hover .volume-fill{background:var(--accent)}
 
-  @media (max-width:768px){
-    .app{grid-template-columns:1fr;grid-template-rows:1fr var(--player-h)}
-    .sidebar{display:none}
-    .main{padding:16px}
-    .track{grid-template-columns:32px 40px 1fr 50px}
-    .track-source{display:none}
-    .player{grid-template-columns:1fr auto;padding:0 12px}
-    .controls .progress-row{display:none}
-    .volume{display:none}
-  }
-</style>
-<style>
-.intro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0b0b0f;transition:opacity .4s ease;animation:introFade 2s ease forwards;pointer-events:none;}
-@keyframes introFade{0%,70%{opacity:1}100%{opacity:0}}
-.intro.hide{opacity:0;pointer-events:none;}
-.intro-title{font-size:clamp(48px,12vw,120px);font-weight:900;letter-spacing:-.05em;color:#b8f36b;display:flex;gap:0;}
-.intro-title .letter{display:inline-block;opacity:0;transform:translateY(40px) scale(.5);animation:letterIn .5s cubic-bezier(.34,1.56,.64,1) forwards;}
-.intro-title .dot{color:#d5ff9c;opacity:0;animation:dotIn .4s ease forwards;}
-@keyframes letterIn{to{opacity:1;transform:translateY(0) scale(1);}}
-@keyframes dotIn{to{opacity:1;text-shadow:0 0 24px #d5ff9c;}}
-.intro.hide .letter{animation:letterOut .4s ease forwards;}
-@keyframes letterOut{to{opacity:0;transform:translateY(100px);}}
+@media(max-width:820px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .main{padding:16px}
+  .track{grid-template-columns:30px 40px 1fr 50px 30px}
+  .track-source{display:none}
+  .player{grid-template-columns:1fr auto;padding:0 12px}
+  .progress-row{display:none}
+  .volume{display:none}
+}
 </style>
 </head>
 <body>
 
-<!-- ============ INTRO NOI$E ============ -->
-
-
-<div class="intro" id="intro" aria-hidden="true">
-  <h1 class="intro-title" id="introTitle"></h1>
-</div>
+<div class="intro" id="intro"><div class="intro-title" id="introTitle"></div></div>
+<div class="bg" id="dynBg"></div>
 
 <div class="app">
   <aside class="sidebar">
     <div class="brand">unified<span>.</span></div>
     <nav class="nav">
-      <button class="active"><span class="ico">⌂</span>Главная</button>
-      <button id="showQueue"><span class="ico">≡</span>Очередь</button>
-      <button id="focusAdd"><span class="ico">＋</span>Добавить</button>
+      <button data-view="all" class="active"><span class="ico">≡</span>Все треки</button>
+      <button data-view="playlists"><span class="ico">♫</span>Плейлисты</button>
+      <button id="focusAdd"><span class="ico">＋</span>Добавить трек</button>
     </nav>
-    <div class="side-note">unified — Music Player without limits<br>Источники: VK, Яндекс, YouTube</div>
+    <div class="playlists-nav" id="playlistsNav">
+      <div class="label">Плейлисты</div>
+    </div>
+    <div class="side-note">unified — Music Player without limits.<br>Данные хранятся в расширении.</div>
   </aside>
 
   <main class="main">
     <div class="main-header">
-      <h1>Очередь</h1>
+      <div>
+        <div class="eyebrow">Music Player without limits</div>
+        <h1 id="viewTitle">Все треки</h1>
+        <div class="meta" id="viewMeta">0 треков</div>
+      </div>
       <div class="add-row">
-        <input id="trackUrl" placeholder="Вставь ссылку на аудио/трек…" />
+        <input id="trackUrl" placeholder="Ссылка на аудио или трек…" autocomplete="off">
         <button class="btn" id="addBtn">Добавить</button>
         <button class="btn ghost" id="importBtn">Импорт</button>
       </div>
     </div>
-    <div id="albumTitle" style="display:none">unified</div>
-    <div id="albumMeta" style="display:none"></div>
-    <div id="albumCover" style="display:none"><img src="" alt="" /></div>
-    <button id="playAlbum" style="display:none">play</button>
-    <div class="playlist-row" style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
-  <select id="playlistSelect" style="padding:8px 10px;border-radius:4px;border:1px solid var(--border);background:var(--bg-3);color:var(--text);font-size:13px;min-width:180px"></select>
-  <button class="btn ghost" id="createPlaylistBtn">+ Плейлист</button>
-  <button class="btn ghost" id="deletePlaylistBtn">Удалить</button>
-  <button class="btn ghost" id="addToPlaylistBtn">+ В плейлист</button>
-  <button class="btn ghost" id="showAllBtn">Все треки</button>
-</div>
 
-<div class="track-table" id="trackList"></div>
+    <div class="toolbar">
+      <select id="playlistSelect"></select>
+      <button class="btn ghost" id="createPlaylistBtn">+ Плейлист</button>
+      <button class="btn ghost" id="deletePlaylistBtn">Удалить</button>
+      <button class="btn ghost" id="addToPlaylistBtn">+ В плейлист</button>
+      <button class="btn ghost" id="addAllBtn">Добавить всё</button>
+      <button class="btn ghost" id="showAllBtn">Все треки</button>
+    </div>
+
+    <div class="track-table" id="trackList"></div>
   </main>
 
   <footer class="player">
     <div class="np">
       <div class="np-cover" id="npCover"></div>
-      <div class="np-meta" style="min-width:0">
-        <div class="np-title" id="npTitle">—</div>
+      <div style="min-width:0">
+        <div class="np-title" id="npTitle">Ничего не играет</div>
         <div class="np-artist" id="npArtist">—</div>
       </div>
     </div>
     <div class="controls">
       <div class="buttons">
+        <button class="ctrl" id="shuffleBtn" title="Перемешать" aria-label="Перемешать">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h3l4 10h5M3 17h3l2-5M17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>
+        </button>
         <button class="ctrl" id="prevBtn" aria-label="Назад">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zM20 6v12l-10-6z"/></svg>
         </button>
@@ -219,6 +212,9 @@
         </button>
         <button class="ctrl" id="nextBtn" aria-label="Вперёд">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM4 6l10 6-10 6z"/></svg>
+        </button>
+        <button class="ctrl" id="repeatBtn" title="Повтор" aria-label="Повтор">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>
         </button>
       </div>
       <div class="progress-row">
@@ -238,515 +234,699 @@
 
 <audio id="audio" preload="metadata"></audio>
 <div id="ytHidden" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden"></div>
-<div id="waveform" style="display:none"></div>
 
+<script>
+"use strict";
+/* ================= helpers ================= */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+const fmt = (t) => {
+  if (!isFinite(t) || t < 0) return "0:00";
+  const m = Math.floor(t / 60);
+  const s = Math.floor(t % 60).toString().padStart(2, "0");
+  return `${m}:${s}`;
+};
+const esc = (s) => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
+/* ================= state ================= */
+const state = {
+  allTracks: [],
+  playlists: [],
+  activePlaylistId: null,
+  queue: [],
+  currentIndex: -1,
+  isPlaying: false,
+  volume: 0.7,
+  engine: "none",
+  ytPlayer: null,
+  ytReady: false,
+  shuffle: false,
+  repeat: "off" // off | all | one
+};
 
-/* ================= ДАННЫЕ ================= */
-const $ = s => document.querySelector(s);
-function fmt(t){ if(!isFinite(t) || t < 0) return "0:00"; const m = Math.floor(t/60); const s = Math.floor(t%60).toString().padStart(2,"0"); return `${m}:${s}`; }
+/* fallback cache (used when extension is not installed) */
+try {
+  const cached = JSON.parse(localStorage.getItem("unifiedState") || "null");
+  if (cached && Array.isArray(cached.allTracks)) {
+    state.allTracks = cached.allTracks;
+    state.playlists = Array.isArray(cached.playlists) ? cached.playlists : [];
+    state.volume = typeof cached.volume === "number" ? cached.volume : 0.7;
+    state.shuffle = !!cached.shuffle;
+    state.repeat = cached.repeat === "all" || cached.repeat === "one" ? cached.repeat : "off";
+  }
+} catch (e) {}
 
-let queue = JSON.parse(localStorage.getItem('unifiedQueue')||'[]');
-let current = Number(localStorage.getItem('unifiedCurrent')||0);
-let isPlaying = false;
-let lastVolume = 0.7;
-let engine = 'audio';
-let ytPlayer = null;
-let ytReady = false;
+state.queue = state.allTracks;
 
-const audio = $("#audio");
-const playBtn = $("#playBtn");
-const playIcon = $("#playIcon");
-const npCover = $("#npCover");
-const npTitle = $("#npTitle");
-const npArtist = $("#npArtist");
-const curTime = $("#curTime");
-const durTime = $("#durTime");
-const progress = $("#progress");
-const volumeEl = $("#volume");
-const volumeFill = $("#volumeFill");
-const albumCover = $("#albumCover");
-const albumTitle = $("#albumTitle");
-const albumMeta = $("#albumMeta");
-const trackListEl = $("#trackList");
+function saveLocal() {
+  try {
+    localStorage.setItem("unifiedState", JSON.stringify({
+      allTracks: state.allTracks,
+      playlists: state.playlists,
+      volume: state.volume,
+      shuffle: state.shuffle,
+      repeat: state.repeat
+    }));
+  } catch (e) {}
+}
 
-const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
-const ICON_PAUSE = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+function normalizeTrack(t) {
+  if (!t) return null;
+  const rawSource = String(t.source || t.provider || "audio").toLowerCase();
+  let source = rawSource;
+  if (rawSource.includes("youtube") || rawSource === "yt") source = "youtube";
+  else if (rawSource.includes("yandex")) source = "yandex";
+  else if (rawSource.includes("vk")) source = "vk";
+  else if (t.audioUrl || t.src) source = "audio";
 
-function save(){ localStorage.setItem('unifiedQueue', JSON.stringify(queue)); localStorage.setItem('unifiedCurrent', String(current)); }
-
-function normalizeTrack(t){
-  const src = (t.source||t.provider||'').toLowerCase();
-  let source = src;
-  if(src.includes('youtube')||src==='yt') source='youtube';
-  else if(src.includes('yandex')) source='yandex';
-  else if(src.includes('vk')) source='vk';
-  else if(src.includes('audio')||t.audioUrl) source=t.source||'audio';
   const item = {
-    source: source || 'audio',
-    title: t.title || t.name || 'Без названия',
-    artist: t.artist || t.author || t.artists || '',
-    album: t.album || '',
-    url: t.url || t.link || '',
-    audioUrl: t.audioUrl || t.audio || t.streamUrl || t.src || '',
-    cover: t.cover || t.thumbnail || t.image || '',
-    id: t.id || t.videoId || '',
-    createdAt: t.createdAt || Date.now(),
+    id: t.id || t.videoId || "",
+    source,
+    title: String(t.title || t.name || "Без названия").trim(),
+    artist: String(t.artist || t.author || t.artists || "").trim(),
+    album: String(t.album || "").trim(),
+    url: t.url || t.link || "",
+    audioUrl: t.audioUrl || t.audio || t.streamUrl || t.src || "",
+    cover: t.cover || t.thumbnail || t.image || "",
+    duration: Number(t.duration || t.dur || 0) || 0,
     fromExt: !!t.fromExt
   };
-  if(!item.audioUrl && item.url && /\.(mp3|wav|ogg|flac|m4a)(\?|$)/i.test(item.url)) item.audioUrl = item.url;
+  if (!item.audioUrl && item.url && /\.(mp3|wav|ogg|flac|m4a|aac)(\?|$)/i.test(item.url)) item.audioUrl = item.url;
+  if (!item.audioUrl && item.source === "youtube" && item.url) {
+    const m = item.url.match(/[?&]v=([^&]+)/);
+    if (m) item.id = item.id || m[1];
+  }
   return item;
 }
 
-function addTrack(item, silent){
-  if(!item) return false;
-  item = normalizeTrack(item);
-  if(!item.title && !item.audioUrl && !item.url) return false;
-  const key = item.audioUrl || item.url || item.title;
-  if(queue.some(t => (t.audioUrl||t.url||t.title) === key)){ if(!silent) toast('Уже в очереди.'); return false; }
-  allTracks.push(item);
-  if(activePlaylistId === null){ queue = allTracks; }
-  if(queue.length === 1 && activePlaylistId === null){ current = 0; renderAll(); loadTrack(0, false); }
-  else { renderAll(); }
-  save();
-  if(!silent) toast('Добавлено: ' + item.title);
+function trackKey(t) {
+  return (t && (t.audioUrl || t.url || t.title)) || "";
+}
+
+function findPlaylist(id) {
+  return state.playlists.find(p => p.id === id);
+}
+
+function currentQueue() {
+  if (state.activePlaylistId) {
+    const pl = findPlaylist(state.activePlaylistId);
+    return pl ? (pl.tracks || []) : [];
+  }
+  return state.allTracks;
+}
+
+function setQueueFromView() {
+  state.queue = currentQueue();
+  state.currentIndex = -1;
+  state.isPlaying = false;
+}
+
+/* ================= sync ================= */
+let syncTimer = null;
+function postToExtension(msg) {
+  window.postMessage(Object.assign({ source: "ump-page" }, msg), "*");
+}
+function persist(immediate) {
+  saveLocal();
+  clearTimeout(syncTimer);
+  const send = () => postToExtension({
+    type: "setState",
+    state: {
+      allTracks: state.allTracks,
+      playlists: state.playlists,
+      volume: state.volume,
+      shuffle: state.shuffle,
+      repeat: state.repeat
+    }
+  });
+  if (immediate) send(); else syncTimer = setTimeout(send, 120);
+}
+function applyRemoteState(remote) {
+  if (!remote) return;
+  if (Array.isArray(remote.allTracks)) state.allTracks = remote.allTracks.map(normalizeTrack).filter(Boolean);
+  if (Array.isArray(remote.playlists)) {
+    state.playlists = remote.playlists.map(p => ({
+      id: p.id || uid(),
+      name: p.name || "Плейлист",
+      tracks: Array.isArray(p.tracks) ? p.tracks.map(normalizeTrack).filter(Boolean) : []
+    }));
+  }
+  if (typeof remote.volume === "number") state.volume = remote.volume;
+  if (typeof remote.shuffle === "boolean") state.shuffle = remote.shuffle;
+  if (remote.repeat === "off" || remote.repeat === "all" || remote.repeat === "one") state.repeat = remote.repeat;
+  if (state.activePlaylistId && !findPlaylist(state.activePlaylistId)) state.activePlaylistId = null;
+  state.queue = currentQueue();
+  if (state.currentIndex >= state.queue.length) state.currentIndex = -1;
+  renderAll();
+  applyVolume();
+  updateModeButtons();
+  saveLocal();
+}
+
+/* ================= render ================= */
+const trackListEl = $("#trackList");
+const playlistsNav = $("#playlistsNav");
+const playlistSelect = $("#playlistSelect");
+const viewTitle = $("#viewTitle");
+const viewMeta = $("#viewMeta");
+
+function renderAll() {
+  renderPlaylists();
+  renderTrackList();
+  renderHeader();
+  updatePlaylistButtons();
+}
+
+function updatePlaylistButtons() {
+  const has = !!state.activePlaylistId;
+  ["addToPlaylistBtn", "addAllBtn", "deletePlaylistBtn"].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.disabled = !has;
+  });
+}
+
+function renderHeader() {
+  if (state.activePlaylistId) {
+    const pl = findPlaylist(state.activePlaylistId);
+    viewTitle.textContent = pl ? pl.name : "Плейлист";
+    viewMeta.textContent = `${(pl && pl.tracks.length) || 0} треков`;
+  } else {
+    viewTitle.textContent = "Все треки";
+    viewMeta.textContent = `${state.allTracks.length} треков`;
+  }
+}
+
+function renderPlaylists() {
+  // sidebar list
+  const label = playlistsNav.querySelector(".label");
+  playlistsNav.innerHTML = "";
+  if (label) playlistsNav.appendChild(label);
+  else { const l = document.createElement("div"); l.className = "label"; l.textContent = "Плейлисты"; playlistsNav.appendChild(l); }
+
+  state.playlists.forEach(p => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = state.activePlaylistId === p.id ? "active" : "";
+    b.innerHTML = `<span>${esc(p.name)}</span><small>${(p.tracks || []).length}</small>`;
+    b.addEventListener("click", () => selectPlaylist(p.id));
+    playlistsNav.appendChild(b);
+  });
+
+  // select
+  const current = state.activePlaylistId || "__all__";
+  playlistSelect.innerHTML = `<option value="__all__">Все треки (${state.allTracks.length})</option>` +
+    state.playlists.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${(p.tracks || []).length})</option>`).join("");
+  playlistSelect.value = current;
+}
+
+function renderTrackList() {
+  const q = state.queue;
+  if (!q.length) {
+    trackListEl.innerHTML = `<div class="empty">Здесь пока пусто. Добавь трек или включи музыку на VK / Яндекс Музыке / YouTube.</div>`;
+    return;
+  }
+  trackListEl.innerHTML = q.map((t, i) => {
+    const cover = t.cover ? `<img class="track-cover" src="${esc(t.cover)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<div class="track-cover"></div>`;
+    return `<div class="track${i === state.currentIndex ? " playing" : ""}" data-index="${i}">
+      <div class="track-num">${i === state.currentIndex && state.isPlaying ? "▶" : (i + 1)}</div>
+      ${cover}
+      <div style="min-width:0">
+        <div class="track-title">${esc(t.title)}</div>
+        <div class="track-artist">${esc(t.artist || t.source.toUpperCase())}</div>
+      </div>
+      <div class="track-source">${esc(t.source.toUpperCase())}</div>
+      <div class="track-dur">${t.duration ? fmt(t.duration) : "—:—"}</div>
+      <button class="track-del" title="Удалить">×</button>
+    </div>`;
+  }).join("");
+
+  $$(".track").forEach(el => {
+    const i = Number(el.dataset.index);
+    el.addEventListener("click", (ev) => {
+      if (ev.target.closest(".track-del")) return;
+      if (i === state.currentIndex && state.isPlaying) pause(); else loadTrack(i, true);
+    });
+    const del = el.querySelector(".track-del");
+    if (del) del.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      removeTrack(i);
+    });
+  });
+}
+
+function removeTrack(i) {
+  if (state.activePlaylistId) {
+    const pl = findPlaylist(state.activePlaylistId);
+    if (!pl) return;
+    pl.tracks.splice(i, 1);
+  } else {
+    state.allTracks.splice(i, 1);
+  }
+  state.queue = currentQueue();
+  if (state.currentIndex >= state.queue.length) state.currentIndex = state.queue.length - 1;
+  if (!state.queue.length) { stopPlayback(); }
+  renderAll();
+  persist(true);
+}
+
+/* ================= player ================= */
+const audio = $("#audio");
+const npCover = $("#npCover");
+const npTitle = $("#npTitle");
+const npArtist = $("#npArtist");
+const playIcon = $("#playIcon");
+const curTime = $("#curTime");
+const durTime = $("#durTime");
+const progressFill = $("#progressFill");
+const progress = $("#progress");
+const volumeFill = $("#volumeFill");
+const volumeEl = $("#volume");
+const ICON_PLAY = '<path d="M8 5v14l11-7z"/>';
+const ICON_PAUSE = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+
+function setPlayingUI(on) {
+  state.isPlaying = on;
+  playIcon.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
+  renderTrackList();
+}
+
+function setNowPlaying(t) {
+  if (!t) {
+    npTitle.textContent = "Ничего не играет";
+    npArtist.textContent = "—";
+    npCover.innerHTML = "";
+    updateDynamicBackground(null);
+    return;
+  }
+  npTitle.textContent = t.title || "Без названия";
+  npArtist.textContent = t.artist || t.source.toUpperCase();
+  npCover.innerHTML = t.cover ? `<img src="${esc(t.cover)}" alt="">` : "";
+  updateDynamicBackground(t);
+}
+
+function updateDynamicBackground(t) {
+  const bg = document.getElementById("dynBg");
+  if (!bg) return;
+  if (!t || !t.cover) {
+    bg.style.setProperty("--cover", "none");
+    bg.style.setProperty("--dyn-a", "#0b0b0f");
+    bg.style.setProperty("--dyn-b", "#121218");
+    return;
+  }
+  bg.style.setProperty("--cover", `url("${t.cover}")`);
+  // try to extract dominant colors (works only for CORS-friendly covers)
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    try {
+      const c = document.createElement("canvas");
+      c.width = 24; c.height = 24;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0, 24, 24);
+      const data = ctx.getImageData(0, 0, 24, 24).data;
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let i = 0; i < data.length; i += 16) {
+        r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
+      }
+      if (n) {
+        r = Math.round(r / n); g = Math.round(g / n); b = Math.round(b / n);
+        bg.style.setProperty("--dyn-a", `rgb(${r},${g},${b})`);
+        bg.style.setProperty("--dyn-b", `rgb(${Math.round(r * .5)},${Math.round(g * .5)},${Math.round(b * .5)})`);
+      }
+    } catch (e) {
+      // CORS-protected image: blurred cover still works
+    }
+  };
+  img.src = t.cover;
+}
+
+function stopPlayback() {
+  if (state.engine === "audio") { audio.pause(); audio.removeAttribute("src"); audio.load(); }
+  else if (state.engine === "youtube" && state.ytPlayer && state.ytPlayer.stopVideo) state.ytPlayer.stopVideo();
+  state.engine = "none";
+  state.currentIndex = -1;
+  setPlayingUI(false);
+  setNowPlaying(null);
+  progressFill.style.width = "0%";
+  curTime.textContent = "0:00";
+  durTime.textContent = "0:00";
+}
+
+function loadTrack(i, autoplay) {
+  if (i < 0 || i >= state.queue.length) return;
+  state.currentIndex = i;
+  const t = state.queue[i];
+  setNowPlaying(t);
+  renderTrackList();
+  curTime.textContent = "0:00";
+  durTime.textContent = t.duration ? fmt(t.duration) : "0:00";
+  progressFill.style.width = "0%";
+
+  if (t.audioUrl) {
+    state.engine = "audio";
+    audio.src = t.audioUrl;
+    audio.volume = state.volume;
+    audio.load();
+    if (autoplay) play();
+    return;
+  }
+  if (t.source === "youtube" && t.id) {
+    state.engine = "youtube";
+    if (state.ytPlayer && state.ytPlayer.loadVideoById) {
+      state.ytPlayer.loadVideoById(t.id);
+      if (autoplay) play();
+      return;
+    }
+    const init = () => {
+      state.ytPlayer = new YT.Player("ytHidden", {
+        width: 1, height: 1, videoId: t.id,
+        playerVars: { playsinline: 1 },
+        events: {
+          onReady: () => { state.ytReady = true; state.ytPlayer.setVolume(state.volume * 100); if (autoplay) play(); },
+          onStateChange: (e) => {
+            if (e.data === 0) nextTrack();
+            if (e.data === 1) setPlayingUI(true);
+            if (e.data === 2) setPlayingUI(false);
+          }
+        }
+      });
+    };
+    if (window.YT && YT.Player) init(); else window.onYouTubeIframeAPIReady = init;
+    return;
+  }
+  state.engine = "none";
+  setPlayingUI(false);
+}
+
+function play() {
+  if (state.currentIndex < 0 && state.queue.length) loadTrack(0, false);
+  const t = state.queue[state.currentIndex];
+  if (!t) return;
+  if (state.engine === "audio") {
+    audio.play().then(() => setPlayingUI(true)).catch(() => setPlayingUI(false));
+  } else if (state.engine === "youtube" && state.ytPlayer && state.ytPlayer.playVideo) {
+    state.ytPlayer.playVideo();
+    setPlayingUI(true);
+  } else {
+    setPlayingUI(false);
+  }
+}
+function pause() {
+  if (state.engine === "audio") audio.pause();
+  else if (state.engine === "youtube" && state.ytPlayer && state.ytPlayer.pauseVideo) state.ytPlayer.pauseVideo();
+  setPlayingUI(false);
+}
+function togglePlay() { state.isPlaying ? pause() : play(); }
+function nextTrack() {
+  if (!state.queue.length) return;
+  if (state.repeat === "one" && state.currentIndex >= 0) {
+    loadTrack(state.currentIndex, true);
+    return;
+  }
+  let next;
+  if (state.shuffle) {
+    next = Math.floor(Math.random() * state.queue.length);
+    if (state.queue.length > 1 && next === state.currentIndex) next = (next + 1) % state.queue.length;
+  } else {
+    next = state.currentIndex + 1;
+    if (next >= state.queue.length) {
+      if (state.repeat === "all") next = 0;
+      else { pause(); return; }
+    }
+  }
+  loadTrack(next, true);
+}
+function prevTrack() {
+  if (state.engine === "audio" && audio.currentTime > 3) { audio.currentTime = 0; return; }
+  if (!state.queue.length) return;
+  loadTrack((state.currentIndex - 1 + state.queue.length) % state.queue.length, true);
+}
+function updateModeButtons() {
+  const sh = document.getElementById("shuffleBtn");
+  const rp = document.getElementById("repeatBtn");
+  if (sh) sh.classList.toggle("on", state.shuffle);
+  if (rp) {
+    rp.classList.toggle("on", state.repeat !== "off");
+    rp.style.opacity = state.repeat === "one" ? "1" : "";
+    rp.title = state.repeat === "one" ? "Повтор одного трека" : state.repeat === "all" ? "Повтор всех" : "Повтор выключен";
+  }
+}
+
+function applyVolume() {
+  audio.volume = state.volume;
+  if (state.ytPlayer && state.ytPlayer.setVolume) state.ytPlayer.setVolume(state.volume * 100);
+  volumeFill.style.width = `${state.volume * 100}%`;
+}
+function setVolume(v) {
+  state.volume = Math.max(0, Math.min(1, v));
+  applyVolume();
+  saveLocal();
+  persist(false);
+}
+
+/* ================= intro ================= */
+(function intro() {
+  const intro = $("#intro");
+  const title = $("#introTitle");
+  if (!intro || !title) return;
+  const text = "unified.";
+  const letters = text.split("");
+  const step = 90;
+  letters.forEach((ch, i) => {
+    const span = document.createElement("span");
+    const isDot = ch === ".";
+    span.className = isDot ? "dot" : "letter";
+    span.textContent = ch;
+    span.style.animationDelay = isDot ? `${letters.length * step + 100}ms` : `${i * step}ms`;
+    title.appendChild(span);
+  });
+  const fallStart = letters.length * step + 650;
+  setTimeout(() => {
+    title.classList.add("fall");
+    title.querySelectorAll(".letter").forEach((el, i) => {
+      el.style.animationDelay = `${i * 60}ms`;
+    });
+  }, fallStart);
+  setTimeout(() => {
+    intro.classList.add("hide");
+    setTimeout(() => intro.remove(), 380);
+  }, fallStart + letters.length * 60 + 500);
+})();
+
+/* ================= UI bindings ================= */
+$("#playBtn").addEventListener("click", togglePlay);
+$("#nextBtn").addEventListener("click", nextTrack);
+$("#prevBtn").addEventListener("click", prevTrack);
+$("#shuffleBtn").addEventListener("click", () => {
+  state.shuffle = !state.shuffle;
+  updateModeButtons();
+});
+$("#repeatBtn").addEventListener("click", () => {
+  state.repeat = state.repeat === "off" ? "all" : state.repeat === "all" ? "one" : "off";
+  updateModeButtons();
+});
+updateModeButtons();
+
+audio.addEventListener("timeupdate", () => {
+  if (state.engine !== "audio") return;
+  curTime.textContent = fmt(audio.currentTime);
+  if (audio.duration) {
+    durTime.textContent = fmt(audio.duration);
+    progressFill.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
+  }
+});
+audio.addEventListener("loadedmetadata", () => {
+  if (state.engine !== "audio") return;
+  durTime.textContent = fmt(audio.duration);
+  const t = state.queue[state.currentIndex];
+  if (t && audio.duration) t.duration = audio.duration;
+  renderTrackList();
+});
+audio.addEventListener("ended", nextTrack);
+audio.addEventListener("error", () => {
+  if (state.engine === "audio") setPlayingUI(false);
+});
+
+progress.addEventListener("click", (e) => {
+  const rect = progress.getBoundingClientRect();
+  const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  if (state.engine === "audio" && audio.duration) {
+    audio.currentTime = pct * audio.duration;
+    progressFill.style.width = `${pct * 100}%`;
+  } else if (state.engine === "youtube" && state.ytPlayer && state.ytPlayer.seekTo) {
+    const d = state.ytPlayer.getDuration() || 0;
+    state.ytPlayer.seekTo(pct * d, true);
+  }
+});
+
+volumeEl.addEventListener("click", (e) => {
+  const rect = volumeEl.getBoundingClientRect();
+  setVolume((e.clientX - rect.left) / rect.width);
+});
+
+setInterval(() => {
+  if (state.engine === "youtube" && state.ytPlayer && state.ytPlayer.getCurrentTime) {
+    const cur = state.ytPlayer.getCurrentTime() || 0;
+    const dur = state.ytPlayer.getDuration() || 0;
+    curTime.textContent = fmt(cur);
+    durTime.textContent = fmt(dur);
+    progressFill.style.width = dur ? `${(cur / dur) * 100}%` : "0%";
+  }
+}, 500);
+
+/* add / import */
+function addTrack(t, silent) {
+  const item = normalizeTrack(t);
+  if (!item) return false;
+  const key = trackKey(item);
+  if (state.allTracks.some(x => trackKey(x) === key)) {
+    if (!silent) alert("Этот трек уже есть.");
+    return false;
+  }
+  state.allTracks.push(item);
+  if (!state.activePlaylistId) state.queue = state.allTracks;
+  renderAll();
+  persist(true);
+  if (!silent) alert(`Добавлено: ${item.title}`);
   return true;
 }
 
-function toast(s){ /* optional */ console.log(s); }
-
-function renderAll(){ renderTrackList(); updateAlbumHeader(); renderPlaylistSelect(); }
-
-function renderTrackList(){
-  if(!queue.length){
-    trackListEl.innerHTML = '<div style="color:var(--text-muted);padding:20px">Очередь пуста. Добавь трек или используй расширение.</div>';
-    return;
-  }
-  trackListEl.innerHTML = queue.map((t,i) => `
-    <div class="track" data-index="${i}" style="--idx:${i}">
-      <div class="track-num">
-        <span class="num-text">${i+1}</span>
-        <span class="eq" style="display:none"><span></span><span></span><span></span></span>
-      </div>
-      <img class="track-cover" src="${t.cover||''}" alt="" loading="lazy" onerror="this.style.display='none'" />
-      <div style="min-width:0">
-        <div class="track-title">${escapeHtml(t.title)}</div>
-        <div class="track-artist">${escapeHtml(t.artist || t.source.toUpperCase())}</div>
-      </div>
-      <div class="track-source">${escapeHtml(t.source.toUpperCase())}</div>
-      <div class="track-dur">—:—</div>
-    </div>
-  `).join('');
-
-  // bind clicks
-  document.querySelectorAll('.track').forEach(el => {
-    el.addEventListener('click', () => {
-      const i = +el.dataset.index;
-      if(i === current && isPlaying) pause(); else loadTrack(i);
-    });
+$("#addBtn").addEventListener("click", () => {
+  const input = $("#trackUrl");
+  const raw = input.value.trim();
+  if (!raw) return;
+  const isAudio = /\.(mp3|wav|ogg|flac|m4a|aac)(\?|$)/i.test(raw);
+  addTrack({
+    source: isAudio ? "audio" : "audio",
+    title: raw.split("/").pop().split("?")[0] || "Трек",
+    audioUrl: isAudio ? raw : "",
+    url: raw
   });
-  // parallax (optional, lightweight)
-  document.querySelectorAll('.track').forEach(el => {
-    const cover = el.querySelector('.track-cover');
-    if(!cover) return;
-    el.addEventListener('mousemove', e => {
-      const r = el.getBoundingClientRect();
-      const nx = (e.clientX - r.left)/r.width, ny = (e.clientY - r.top)/r.height;
-      const cx = nx-0.5, cy = ny-0.5;
-      el.style.setProperty('--tx', (cx*4).toFixed(2)+'deg');
-      el.style.setProperty('--ty', (-cy*4).toFixed(2)+'deg');
-      cover.style.setProperty('--ctx', (cx*14).toFixed(2)+'deg');
-      cover.style.setProperty('--cty', (-cy*14).toFixed(2)+'deg');
-    });
-    el.addEventListener('mouseleave', () => {
-      el.style.setProperty('--tx','0deg'); el.style.setProperty('--ty','0deg');
-      cover.style.setProperty('--ctx','0deg'); cover.style.setProperty('--cty','0deg');
-    });
-  });
-  // probe durations
-  queue.forEach((t,i) => {
-    if(t.audioUrl){
-      const probe = new Audio();
-      probe.preload = 'metadata';
-      probe.src = t.audioUrl;
-      probe.addEventListener('loadedmetadata', () => {
-        const el = document.querySelector(`.track[data-index="${i}"] .track-dur`);
-        if(el) el.textContent = fmt(probe.duration);
-        queue[i].dur = probe.duration;
-      });
-    }
-  });
-}
-
-function escapeHtml(s){ return String(s||'').replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
-
-function updateAlbumHeader(){
-  if(!queue.length){
-    if(albumTitle) albumTitle.textContent = 'unified';
-    if(albumMeta) albumMeta.innerHTML = 'Очередь пуста · Добавь трек или используй расширение';
-    if(albumCover) albumCover.querySelector('img')?.removeAttribute('src');
-    return;
-  }
-  const t = queue[Math.max(0, current)] || queue[0];
-  if(albumTitle) albumTitle.textContent = 'Моя музыка';
-  if(albumMeta) albumMeta.innerHTML = `<b>${escapeHtml(t.artist||'Various')}</b> · ${queue.length} треков`;
-  const img = albumCover ? albumCover.querySelector('img') : null;
-  if(img && t.cover) img.src = t.cover;
-}
-
-/* ================= WAVEFORM ================= */
-const BAR_COUNT = 60;
-const waveformEl = $("#waveform");
-const waveBars = [];
-(function(){
-  for(let i=0;i<BAR_COUNT;i++){
-    const bar = document.createElement('div');
-    bar.className = 'wave-bar';
-    bar.style.height = (25 + Math.random()*50) + '%';
-    bar.style.setProperty('--i', i);
-    waveformEl.appendChild(bar);
-    waveBars.push(bar);
-  }
-})();
-function setWaveProgress(pct){
-  const playedCount = Math.round((pct/100)*BAR_COUNT);
-  for(let i=0;i<BAR_COUNT;i++) waveBars[i].classList.toggle('played', i < playedCount);
-  const pf = document.getElementById('progressFill');
-  if(pf) pf.style.width = pct + '%';
-}
-
-/* ================= ПЛЕЕР ================= */
-let currentIndex = -1;
-
-function loadTrack(i, autoplay = true){
-  if(i < 0 || i >= queue.length) return;
-  currentIndex = i;
-  current = i;
-  const t = queue[i];
-
-  npTitle.textContent = t.title;
-  npArtist.textContent = t.artist || t.source.toUpperCase();
-  npCover.innerHTML = t.cover ? `<img src="${t.cover}" alt="" />` : '';
-
-  // album cover
-  const aimg = albumCover ? albumCover.querySelector('img') : null;
-  if(aimg && t.cover) aimg.src = t.cover;
-
-  // mark playing in list
-  document.querySelectorAll('.track').forEach(el => {
-    const idx = +el.dataset.index;
-    const numEl = el.querySelector('.num-text');
-    const eqEl = el.querySelector('.eq');
-    if(idx === i){
-      el.classList.add('playing');
-      if(numEl) numEl.style.display = 'none';
-      if(eqEl) eqEl.style.display = 'inline-flex';
-    } else {
-      el.classList.remove('playing');
-      if(numEl) numEl.style.display = '';
-      if(eqEl) eqEl.style.display = 'none';
-    }
-  });
-
-  setWaveProgress(0);
-  curTime.textContent = '0:00';
-  durTime.textContent = '0:00';
-
-  if(t.audioUrl){
-    engine = 'audio';
-    audio.src = t.audioUrl;
-    audio.load();
-    if(autoplay) play();
-  } else if(t.source === 'youtube' && (t.id || t.url)){
-    engine = 'youtube';
-    const vid = t.id || (t.url.match(/[?&]v=([^&]+)/)||[])[1];
-    if(!vid){ pause(); alert('Нет videoId'); return; }
-    if(ytPlayer && ytPlayer.loadVideoById){ ytPlayer.loadVideoById(vid); if(autoplay) play(); }
-    else {
-      // create player when API ready
-      const init = () => {
-        ytPlayer = new YT.Player('ytHidden', {
-          width:1,height:1,videoId:vid,
-          playerVars:{playsinline:1},
-          events:{ onReady:()=>{ if(autoplay) play(); }, onStateChange: e => {
-            if(e.data === 0) nextTrack();
-            if(e.data === 1){ isPlaying=true; playIcon.innerHTML=ICON_PAUSE; }
-            if(e.data === 2){ isPlaying=false; playIcon.innerHTML=ICON_PLAY; }
-          }}
-        });
-      };
-      if(window.YT && YT.Player) init(); else { window.onYouTubeIframeAPIReady = init; }
-    }
-  } else {
-    engine = 'none';
-    pause();
-    alert('Для этого трека нет прямого аудио-URL. Открой источник: ' + (t.url||''));
-  }
-  save();
-  updateAlbumHeader();
-}
-
-function play(){
-  if(currentIndex === -1){
-    if(queue.length) loadTrack(0, false);
-    else return;
-  }
-  const t = queue[currentIndex];
-  if(engine === 'audio'){
-    if(!t || !t.audioUrl) return;
-    audio.play().then(() => {
-      isPlaying = true;
-      playIcon.innerHTML = ICON_PAUSE;
-      if(albumCover) albumCover.classList.add('playing');
-      progress.classList.add('playing');
-      const bgViz = document.getElementById('bgVisualizer'); if(bgViz) bgViz.classList.add('playing');
-    }).catch(err => { console.warn('Play error:', err); });
-  } else if(engine === 'youtube' && ytPlayer && ytPlayer.playVideo){
-    ytPlayer.playVideo();
-    isPlaying = true;
-    playIcon.innerHTML = ICON_PAUSE;
-    if(albumCover) albumCover.classList.add('playing');
-    progress.classList.add('playing');
-    const bgViz = document.getElementById('bgVisualizer'); if(bgViz) bgViz.classList.add('playing');
-  }
-}
-function pause(){
-  if(engine === 'audio') audio.pause();
-  else if(engine === 'youtube' && ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
-  isPlaying = false;
-  playIcon.innerHTML = ICON_PLAY;
-  if(albumCover) albumCover.classList.remove('playing');
-  progress.classList.remove('playing');
-  const bgViz = document.getElementById('bgVisualizer'); if(bgViz) bgViz.classList.remove('playing');
-}
-function togglePlay(){ isPlaying ? pause() : play(); }
-function nextTrack(){ if(!queue.length) return; loadTrack((currentIndex + 1) % queue.length); }
-function prevTrack(){
-  if(audio.currentTime > 3){ audio.currentTime = 0; return; }
-  if(!queue.length) return;
-  loadTrack((currentIndex - 1 + queue.length) % queue.length);
-}
-
-playBtn.addEventListener('click', togglePlay);
-$("#nextBtn").addEventListener('click', nextTrack);
-$("#prevBtn").addEventListener('click', prevTrack);
-const playAlbumBtn = $("#playAlbum"); if(playAlbumBtn) playAlbumBtn.addEventListener('click', () => {
-  if(currentIndex === -1) loadTrack(0); else togglePlay();
+  input.value = "";
 });
+$("#trackUrl").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#addBtn").click(); });
 
-audio.addEventListener('timeupdate', () => {
-  if(engine !== 'audio') return;
-  curTime.textContent = fmt(audio.currentTime);
-  const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
-  setWaveProgress(pct);
-});
-setInterval(() => {
-  if(engine === 'youtube' && ytPlayer && typeof ytPlayer.getCurrentTime === 'function'){
-    const cur = ytPlayer.getCurrentTime() || 0;
-    const dur = ytPlayer.getDuration() || 0;
-    curTime.textContent = fmt(cur);
-    durTime.textContent = fmt(dur);
-    const pct = dur ? (cur/dur)*100 : 0;
-    setWaveProgress(pct);
-  }
-}, 500);
-audio.addEventListener('loadedmetadata', () => {
-  durTime.textContent = fmt(audio.duration);
-  const el = document.querySelector(`.track[data-index="${currentIndex}"] .track-dur`);
-  if(el) el.textContent = fmt(audio.duration);
-});
-audio.addEventListener('ended', nextTrack);
-
-progress.addEventListener('click', e => {
-  const rect = progress.getBoundingClientRect();
-  const pct = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
-  if(engine === 'audio'){
-    if(!audio.duration) return;
-    audio.currentTime = pct * audio.duration;
-    setWaveProgress(pct * 100);
-  } else if(engine === 'youtube' && ytPlayer && ytPlayer.seekTo){
-    const dur = ytPlayer.getDuration() || 0;
-    ytPlayer.seekTo(pct * dur, true);
-    setWaveProgress(pct * 100);
+$("#importBtn").addEventListener("click", () => {
+  const txt = prompt("Вставь JSON-массив треков:");
+  if (!txt) return;
+  try {
+    const arr = JSON.parse(txt);
+    if (!Array.isArray(arr)) throw new Error();
+    arr.forEach(t => addTrack(t, true));
+    alert(`Импортировано: ${arr.length}`);
+  } catch (e) {
+    alert("Неверный JSON.");
   }
 });
 
-function setVolume(v){
-  v = Math.min(Math.max(v, 0), 1);
-  audio.volume = v;
-  if(engine === 'youtube' && ytPlayer && ytPlayer.setVolume) ytPlayer.setVolume(v*100);
-  lastVolume = v;
-  if(volumeFill) volumeFill.style.width = (v*100) + '%';
-}
-setVolume(lastVolume);
-if(volumeEl) volumeEl.addEventListener('click', e => {
-  const rect = volumeEl.getBoundingClientRect();
-  const v = (e.clientX - rect.left) / rect.width;
-  setVolume(v);
-});
-
-// intro removal already in HTML? keep
-window.addEventListener('load', () => {
-  const intro = document.getElementById('intro');
-  if(!intro) return;
-  setTimeout(() => {
-    intro.classList.add('hide');
-    setTimeout(() => document.body.classList.add('intro-done'), 200);
-    setTimeout(() => intro.remove(), 1200);
-  }, 850);
-});
-
-// extension bridge
-function setExtStatus(on){ /* optional badge not in UI */ }
-window.addEventListener('message', ev => {
-  const d = ev.data; if(!d || d.source !== 'ump-extension') return;
-  if(d.type === 'hello') setExtStatus(true);
-  if(d.type === 'track' || d.type === 'tracks'){
-    const list = Array.isArray(d.tracks) ? d.tracks : [d.track].filter(Boolean);
-    list.forEach(t => addTrack(t, true));
-  }
-  if(d.type === 'playlists'){
-    playlists = d.playlists || [];
-    if(activePlaylistId && !playlists.find(p=>p.id===activePlaylistId)) activePlaylistId = null;
-    if(activePlaylistId){ const pl = playlists.find(p=>p.id===activePlaylistId); queue = pl ? (pl.tracks||[]) : allTracks; }
-    else queue = allTracks;
-    renderPlaylistSelect(); renderAll();
-  }
-  if(d.type === 'clear'){ queue=[]; current=0; save(); renderAll(); }
-});
-function announce(){ window.postMessage({source:'ump-page', type:'ready'}, '*'); }
-setInterval(announce, 1500); announce();
-try{ const bc = new BroadcastChannel('ump'); bc.onmessage = e => { const d=e.data; if(d && d.source==='ump-extension') window.postMessage(d,'*'); } }catch{}
-
-// manual add UI (if present)
-const addBtn = document.getElementById('addBtn');
-if(addBtn){
-  addBtn.addEventListener('click', () => {
-    const inp = document.getElementById('trackUrl');
-    const raw = inp ? inp.value.trim() : '';
-    if(!raw) return;
-    // try as direct audio url
-    addTrack({ source:'audio', title: raw.split('/').pop() || 'Трек', audioUrl: raw, url: raw }, false);
-    if(inp) inp.value = '';
-  });
-}
-
-// import JSON button
-const importBtn = document.getElementById('importBtn');
-if(importBtn){
-  importBtn.addEventListener('click', () => {
-    const txt = prompt('Вставь JSON-массив треков:');
-    if(!txt) return;
-    try{ const arr = JSON.parse(txt); arr.forEach(t => addTrack(t, true)); renderAll(); }catch(e){ alert('Неверный JSON'); }
-  });
-}
-
-const showQueueBtn = document.getElementById('showQueue');
-if(showQueueBtn) showQueueBtn.addEventListener('click', () => { const tl = document.getElementById('trackList'); if(tl) tl.scrollIntoView({behavior:'smooth'}); });
-const focusAddBtn = document.getElementById('focusAdd');
-if(focusAddBtn) focusAddBtn.addEventListener('click', () => { const inp = document.getElementById('trackUrl'); if(inp) inp.focus(); });
-
-// intro animation
-(function(){
-  const title = document.getElementById('introTitle');
-  if(!title) return;
-  const text = 'unified.';
-  const letters = text.split('');
-  letters.forEach((ch, i) => {
-    const span = document.createElement('span');
-    const isDot = ch === '.';
-    span.className = isDot ? 'dot' : 'letter';
-    span.textContent = ch;
-    span.style.animationDelay = (isDot ? (letters.length * 0.08 + 0.15) : (i * 0.08)) + 's';
-    title.appendChild(span);
-  });
-  const total = letters.length * 0.08 + 0.4 + 0.3;
-  setTimeout(() => {
-    const intro = document.getElementById('intro');
-    if(intro) intro.classList.add('hide');
-    setTimeout(() => { if(intro) intro.remove(); }, 300);
-  }, total * 1000);
-})();
-
-let allTracks = queue; // alias to original queue
-let playlists = [];
-let activePlaylistId = null;
-
-function save(){ localStorage.setItem('unifiedQueue', JSON.stringify(allTracks)); localStorage.setItem('unifiedCurrent', String(current)); }
-
-function renderPlaylistSelect(){
-  const sel = document.getElementById('playlistSelect');
-  if(!sel) return;
-  sel.innerHTML = '<option value="__all__">Все треки</option>' + playlists.map(p=>`<option value="${p.id}">${escapeHtml(p.name)} (${(p.tracks||[]).length})</option>`).join('');
-  sel.value = activePlaylistId || '__all__';
-}
-
-function selectPlaylist(id){
-  if(id === '__all__'){ activePlaylistId = null; queue = allTracks; }
-  else {
-    const pl = playlists.find(p=>p.id===id);
-    if(!pl) return;
-    activePlaylistId = id;
-    pl.tracks = pl.tracks || [];
-    queue = pl.tracks;
-  }
-  current = 0; currentIndex = -1;
-  renderAll(); renderPlaylistSelect();
-  savePlaylistsToExt();
-}
-
-function createPlaylist(){
-  const name = prompt('Название плейлиста:');
-  if(!name) return;
-  const pl = { id: Date.now().toString(), name: name.trim(), tracks: [], createdAt: Date.now() };
-  playlists.push(pl);
-  renderPlaylistSelect();
-  selectPlaylist(pl.id);
-}
-function deletePlaylist(){
-  if(!activePlaylistId) return alert('Выбери плейлист для удаления');
-  playlists = playlists.filter(p=>p.id !== activePlaylistId);
-  activePlaylistId = null; queue = allTracks;
-  renderAll(); renderPlaylistSelect();
-  savePlaylistsToExt();
-}
-function addToPlaylist(){
-  if(!activePlaylistId) return alert('Сначала выбери плейлист');
-  if(currentIndex < 0 || !queue[currentIndex]) return alert('Выбери трек');
-  const track = queue[currentIndex];
-  const pl = playlists.find(p=>p.id===activePlaylistId);
-  if(!pl) return;
-  pl.tracks = pl.tracks || [];
-  const key = track.audioUrl || track.url || track.title;
-  if(pl.tracks.some(t=>(t.audioUrl||t.url||t.title)===key)) return alert('Уже в плейлисте');
-  pl.tracks.push({...track});
-  renderPlaylistSelect(); renderAll();
-  savePlaylistsToExt();
-}
-function savePlaylistsToExt(){
-  window.postMessage({source:'ump-page', type:'setPlaylists', playlists}, '*');
-}
-
-const playlistSelectEl = document.getElementById('playlistSelect');
-if(playlistSelectEl) playlistSelectEl.addEventListener('change', e => selectPlaylist(e.target.value));
-const createPlBtn = document.getElementById('createPlaylistBtn');
-if(createPlBtn) createPlBtn.addEventListener('click', createPlaylist);
-const deletePlBtn = document.getElementById('deletePlaylistBtn');
-if(deletePlBtn) deletePlBtn.addEventListener('click', deletePlaylist);
-const addPlBtn = document.getElementById('addToPlaylistBtn');
-if(addPlBtn) addPlBtn.addEventListener('click', addToPlaylist);
-const showAllBtn = document.getElementById('showAllBtn');
-if(showAllBtn) showAllBtn.addEventListener('click', () => selectPlaylist('__all__'));
-
-// init
-renderAll();
-if(queue.length){
-  current = Math.min(current, queue.length-1);
+/* playlists */
+function selectPlaylist(id) {
+  state.activePlaylistId = id === "__all__" ? null : id;
+  setQueueFromView();
   renderAll();
-  loadTrack(current, false);
+  if (state.queue.length) loadTrack(0, false);
+  else stopPlayback();
+  persist(true);
 }
-// request playlists from extension
-window.postMessage({source:'ump-page', type:'ready'}, '*');
+
+$("#createPlaylistBtn").addEventListener("click", () => {
+  const name = prompt("Название плейлиста:");
+  if (!name || !name.trim()) return;
+  const pl = { id: uid(), name: name.trim(), tracks: [] };
+  state.playlists.push(pl);
+  selectPlaylist(pl.id);
+  persist(true);
+});
+
+$("#deletePlaylistBtn").addEventListener("click", () => {
+  if (!state.activePlaylistId) return alert("Выбери плейлист для удаления.");
+  if (!confirm("Удалить этот плейлист?")) return;
+  state.playlists = state.playlists.filter(p => p.id !== state.activePlaylistId);
+  state.activePlaylistId = null;
+  setQueueFromView();
+  renderAll();
+  stopPlayback();
+  persist(true);
+});
+
+$("#addToPlaylistBtn").addEventListener("click", () => {
+  if (!state.activePlaylistId) return alert("Сначала выбери плейлист.");
+  const pl = findPlaylist(state.activePlaylistId);
+  const t = state.queue[state.currentIndex];
+  if (!pl || !t) return alert("Выбери трек.");
+  const key = trackKey(t);
+  if (pl.tracks.some(x => trackKey(x) === key)) return alert("Уже в плейлисте.");
+  pl.tracks.push({ ...t });
+  renderAll();
+  persist(true);
+});
+
+$("#addAllBtn").addEventListener("click", () => {
+  if (!state.activePlaylistId) return alert("Сначала выбери плейлист.");
+  const pl = findPlaylist(state.activePlaylistId);
+  if (!pl) return;
+  let added = 0;
+  state.allTracks.forEach(t => {
+    const key = trackKey(t);
+    if (!pl.tracks.some(x => trackKey(x) === key)) { pl.tracks.push({ ...t }); added++; }
+  });
+  renderAll();
+  persist(true);
+  alert(`Добавлено треков: ${added}`);
+});
+
+$("#showAllBtn").addEventListener("click", () => selectPlaylist("__all__"));
+playlistSelect.addEventListener("change", (e) => selectPlaylist(e.target.value));
+
+$$("[data-view]").forEach(b => b.addEventListener("click", () => {
+  $$("[data-view]").forEach(x => x.classList.toggle("active", x === b));
+  if (b.dataset.view === "all") selectPlaylist("__all__");
+}));
+$("#focusAdd").addEventListener("click", () => $("#trackUrl").focus());
+
+/* ================= extension bridge ================= */
+window.addEventListener("message", (ev) => {
+  const d = ev.data;
+  if (!d || d.source !== "ump-extension") return;
+  if (d.type === "state" && d.state) applyRemoteState(d.state);
+  if (d.type === "track" && d.track) addTrack(d.track, true);
+  if (d.type === "tracks" && Array.isArray(d.tracks)) d.tracks.forEach(t => addTrack(t, true));
+  if (d.type === "clear") {
+    state.allTracks = [];
+    state.playlists = [];
+    state.activePlaylistId = null;
+    setQueueFromView();
+    renderAll();
+    stopPlayback();
+    saveLocal();
+  }
+});
+
+let bc = null;
+try { bc = new BroadcastChannel("unified"); } catch (e) {}
+if (bc) {
+  bc.onmessage = (e) => {
+    const d = e.data;
+    if (d && d.source === "ump-extension") window.postMessage(d, "*");
+  };
+}
+
+let readyTimer = null;
+function announceReady() {
+  postToExtension({ type: "ready" });
+}
+announceReady();
+readyTimer = setInterval(announceReady, 2500);
+setTimeout(() => clearInterval(readyTimer), 30000);
+
+/* init */
+applyVolume();
+renderAll();
+if (state.queue.length) {
+  state.currentIndex = Math.min(Math.max(state.currentIndex, 0), state.queue.length - 1);
+  loadTrack(state.currentIndex, false);
+}
 </script>
 <script src="https://www.youtube.com/iframe_api"></script>
 </body>
