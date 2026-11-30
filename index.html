@@ -203,9 +203,11 @@ function playCurrent(){
     if(window.YT&&YT.Player){ytPlayer=new YT.Player('yt-player',{width:'100%',height:'240',videoId:id,playerVars:{playsinline:1,rel:0},events:{onReady:()=>{$('playerTag').textContent='READY';ytPlayer.setVolume(Number($('volume').value))},onStateChange:e=>{$('playerTag').textContent=e.data===1?'PLAYING':e.data===2?'PAUSED':e.data===0?'ENDED':'READY';if(e.data===0)next()}}})}
     else {$('playerFrame').innerHTML=`<iframe title="YouTube player" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?enablejsapi=1&playsinline=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" allowfullscreen></iframe>`;$('playerTag').textContent='EMBED'}
     $('playerFoot').textContent='YouTube управляется встроенным плеером.';
-  } else if(t.source==='yandex' && (t.embedUrl||t.url)){
-    const src=t.embedUrl||t.url;
-    let frame=document.createElement('iframe');frame.title='Яндекс Музыка';frame.src=src;frame.allow='autoplay';frame.loading='lazy';$('playerFrame').append(frame);$('playerTag').textContent='EMBED';$('playerFoot').textContent='Управление воспроизведением выполняется внутри виджета Яндекс Музыки.';
+  } else if(t.source==='yandex'){
+    // Yandex Music запрещает встраивание (frame-ancestors 'self'), поэтому используем прямой аудио-URL или открываем источник.
+    $('playerFrame').innerHTML='<div class="empty"><div class="big">♫</div><b>Яндекс Музыка недоступна для встраивания</b><p>Если расширение передало прямой аудио-URL, он воспроизведётся автоматически. Иначе открой трек на Яндекс Музыке.</p><button class="primary" id="openExternal" style="height:40px;margin-top:8px">Открыть в Яндекс Музыке</button></div>';
+    const oe=$('openExternal'); if(oe) oe.onclick=()=>window.open(t.url||'https://music.yandex.ru','_blank','noopener,noreferrer');
+    $('playerTag').textContent='EXTERNAL';$('playerFoot').textContent='Yandex Music блокирует iframe. Используем гибридный режим: аудио-URL или внешняя ссылка.';
   } else if(t.embedUrl){
     let frame=document.createElement('iframe');frame.title='Плеер';frame.src=t.embedUrl;frame.allow='autoplay';frame.loading='lazy';$('playerFrame').append(frame);$('playerTag').textContent='EMBED';$('playerFoot').textContent='Встроенный плеер источника.';
   } else {
