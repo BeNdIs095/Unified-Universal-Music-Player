@@ -1,17 +1,18 @@
 {
   "manifest_version": 3,
   "name": "Unified Music Player Bridge",
-  "version": "1.0.0",
-  "description": "Перехватывает треки из VK, Яндекс Музыки и YouTube и отправляет их в Unified Music Player.",
+  "version": "1.1.0",
+  "description": "Управляет музыкой из VK, Яндекс Музыки и YouTube прямо со страницы unified.",
   "permissions": [
     "storage",
-    "tabs",
-    "scripting",
-    "activeTab"
+    "tabs"
   ],
   "host_permissions": [
     "https://music.yandex.ru/*",
     "https://music.yandex.com/*",
+    "https://music.yandex.by/*",
+    "https://music.yandex.kz/*",
+    "https://music.yandex.uz/*",
     "https://vk.com/*",
     "https://vkvideo.ru/*",
     "https://www.youtube.com/*",
@@ -29,6 +30,25 @@
       "matches": [
         "https://music.yandex.ru/*",
         "https://music.yandex.com/*",
+        "https://music.yandex.by/*",
+        "https://music.yandex.kz/*",
+        "https://music.yandex.uz/*",
+        "https://vk.com/*",
+        "https://vkvideo.ru/*",
+        "https://www.youtube.com/*",
+        "https://youtube.com/*"
+      ],
+      "js": ["content/page-probe.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://music.yandex.ru/*",
+        "https://music.yandex.com/*",
+        "https://music.yandex.by/*",
+        "https://music.yandex.kz/*",
+        "https://music.yandex.uz/*",
         "https://vk.com/*",
         "https://vkvideo.ru/*",
         "https://www.youtube.com/*",

@@ -3,23 +3,57 @@
 <head>
 <meta charset="utf-8">
 <style>
-body{width:320px;margin:0;font:13px system-ui,sans-serif;background:#101114;color:#f4f5f7;padding:12px}
-h1{font-size:15px;margin:0 0 8px}
-button{background:#b8f36b;color:#171b11;border:0;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer;margin-right:6px}
-.list{max-height:300px;overflow:auto;margin-top:8px}
-.item{padding:6px 0;border-bottom:1px solid #2c303a}
-.item b{display:block;font-size:12px}
-.item small{color:#9298a6}
-.empty{color:#9298a6;font-size:12px;margin-top:8px}
+*{box-sizing:border-box}
+body{width:340px;margin:0;font:13px Inter,system-ui,sans-serif;background:#0b0b0f;color:#f4f5f7;padding:14px}
+h1{font-size:15px;margin:0 0 10px;letter-spacing:-.2px}
+h1 span{color:#b8f36b}
+.row{display:flex;gap:6px;margin-bottom:8px}
+input{flex:1;min-width:0;background:#181820;border:1px solid #23232e;border-radius:4px;color:#fff;padding:7px 9px;font:inherit}
+input:focus{outline:none;border-color:#b8f36b}
+button{background:#b8f36b;color:#171b11;border:0;border-radius:4px;padding:7px 10px;font-weight:700;cursor:pointer;font:inherit}
+button:hover{background:#d5ff9c}
+button.ghost{background:#181820;color:#f4f5f7}
+button.ghost:hover{background:#23232e}
+button.danger{background:#3a2024;color:#ffb3b3}
+.section{margin-top:12px}
+.section-title{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:#6b6b7b;margin-bottom:6px}
+.list{max-height:240px;overflow:auto}
+.item{padding:7px 0;border-bottom:1px solid #23232e;display:flex;gap:8px;align-items:center}
+.item:last-child{border-bottom:0}
+.item img{width:32px;height:32px;border-radius:3px;object-fit:cover;background:#181820;flex-shrink:0}
+.item .txt{min-width:0;flex:1}
+.item b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item small{color:#9298a6;font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{color:#9298a6;font-size:12px;padding:8px 0}
+.dot{width:6px;height:6px;border-radius:50%;background:#b8f36b;flex-shrink:0}
+.dot.off{background:#3a3a48}
+.hint{color:#6b6b7b;font-size:11px;line-height:1.4;margin-top:8px}
 </style>
 </head>
 <body>
-<h1>Unified Music Player Bridge</h1>
-<div>
-  <button id="open">Открыть плеер</button>
-  <button id="clear">Очистить</button>
+<h1>unified<span>.</span> bridge</h1>
+
+<div class="row">
+  <input id="siteUrl" placeholder="https://you.github.io/player/">
+  <button id="saveUrl" class="ghost">OK</button>
 </div>
-<div class="list" id="list"></div>
+<div class="row">
+  <button id="open" style="flex:1">Открыть плеер</button>
+  <button id="clear" class="danger">Очистить</button>
+</div>
+
+<div class="section">
+  <div class="section-title">Сейчас играет</div>
+  <div class="list" id="media"></div>
+</div>
+
+<div class="section">
+  <div class="section-title">Мои треки</div>
+  <div class="list" id="list"></div>
+</div>
+
+<div class="hint">Открой трек на VK / Яндекс Музыке / YouTube — он появится здесь и на сайте. Плеер сможет управлять вкладкой.</div>
+
 <script src="popup.js"></script>
 </body>
 </html>
