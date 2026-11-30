@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101114">
+<title>Unified — Music Player</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#181a20;--panel2:#20232b;--line:#2c303a;--muted:#9298a6;--text:#f4f5f7;--accent:#b8f36b;--accent2:#d5ff9c;--danger:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#293321 0,transparent 35%),var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;color:inherit}.app{min-height:100vh;display:grid;grid-template-columns:230px minmax(0,1fr);padding-bottom:94px}
+.sidebar{padding:26px 18px;border-right:1px solid var(--line);background:#121318cc}.brand{font-size:21px;font-weight:800;letter-spacing:-.8px;margin:2px 8px 34px}.brand span{color:var(--accent)}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:24px 9px 10px}.nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;padding:11px 12px;border-radius:10px;color:#b9bdc7}.nav button.active,.nav button:hover{background:var(--panel2);color:white}.nav .ico{width:18px;text-align:center;font-size:16px}.side-note{margin:32px 8px;padding:13px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px}
+main{padding:28px clamp(18px,4vw,54px);max-width:1450px;width:100%;margin:auto}.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:30px}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);font-weight:700}.topbar h1{font-size:30px;letter-spacing:-1.2px;margin:4px 0}.status{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px}.status.ok{color:var(--accent);border-color:#657d43}.status.warn{color:#f7c948}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);gap:18px;margin-bottom:24px}.panel{background:linear-gradient(145deg,#1d2027,#17191f);border:1px solid var(--line);border-radius:18px;padding:22px}.add-panel h2,.queue-panel h2{margin:0 0 6px;font-size:17px}.sub{color:var(--muted);font-size:12px;margin:0 0 18px}.form-row{display:flex;gap:9px}.form-row input,.form-row select{min-width:0;background:#111318;border:1px solid #353945;color:var(--text);border-radius:10px;padding:12px}.form-row input{flex:1}.form-row select{width:150px}.primary{background:var(--accent);color:#171b11;font-weight:800;padding:0 18px;border-radius:10px}.primary:hover{background:var(--accent2)}.ghost{background:#292d36;color:#c5cad3;padding:8px 11px;border-radius:9px;font-size:12px}.ghost:hover{background:#373d49}.danger{background:#3a2024;color:#ffb3b3}.hint{color:var(--muted);font-size:11px;margin-top:12px}.sources{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.source{border:1px solid var(--line);border-radius:13px;padding:13px;background:#15171d}.source strong{display:block;margin:7px 0 2px}.source small{color:var(--muted);font-size:11px}.source-icon{font-size:20px}
+.content{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:18px}.queue-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.queue{display:flex;flex-direction:column;gap:7px;max-height:460px;overflow:auto}.track{display:flex;align-items:center;gap:11px;padding:10px;border-radius:11px;background:#15171d;border:1px solid transparent}.track.current{border-color:#657d43;background:#20261b}.track-info{flex:1;min-width:0}.track-info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.track-info small{color:var(--muted)}.track button{background:transparent;color:var(--muted);padding:6px}.track button:hover{color:white}.tag{font-size:10px;border:1px solid var(--line);border-radius:99px;padding:3px 7px;color:var(--muted)}
+.player-panel{min-height:360px;display:flex;flex-direction:column}.player-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.player-frame{background:#0b0c0f;border:1px solid var(--line);border-radius:13px;overflow:hidden;min-height:240px;display:flex;align-items:center;justify-content:center;position:relative}.player-frame iframe,.player-frame audio{width:100%;height:240px;border:0}.player-frame audio{height:60px;margin-top:auto}.empty{text-align:center;color:var(--muted);padding:25px}.empty .big{font-size:34px;margin-bottom:8px}.player-foot{font-size:11px;color:var(--muted);margin-top:11px}
+.audio-controls{display:flex;gap:8px;align-items:center;margin-top:8px}.audio-controls input[type=range]{flex:1}
+.bottom{position:fixed;bottom:0;left:0;right:0;height:82px;background:#15171df2;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 25px;z-index:5}.now{min-width:0}.now b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now small{color:var(--muted)}.controls{display:flex;align-items:center;gap:17px}.controls button{background:transparent;font-size:19px;color:#dfe2e8}.controls .play{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#161a10;font-size:16px}.volume{justify-self:end;display:flex;align-items:center;gap:9px;color:var(--muted)}input[type=range]{accent-color:var(--accent);width:100px}
+.toast{position:fixed;right:20px;bottom:100px;background:#252a31;border:1px solid var(--line);padding:11px 15px;border-radius:10px;display:none;z-index:10}.toast.show{display:block}
+.ext-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);font-size:11px;color:var(--muted)}.ext-badge.on{color:var(--accent);border-color:#657d43}
+@media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{display:none}main{padding:20px 14px}.hero,.content{grid-template-columns:1fr}.sources{grid-template-columns:repeat(3,1fr)}.bottom{grid-template-columns:1fr auto;padding:0 14px}.volume{display:none}}
+@media(max-width:520px){.form-row{flex-wrap:wrap}.form-row select{flex:1}.form-row input{flex-basis:100%}.primary{height:42px;flex:1}.sources{grid-template-columns:1fr}.topbar h1{font-size:25px}.status{display:none}.bottom{height:76px}.controls{gap:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">unified<span>.</span></div>
+  <div class="nav">
+    <div class="nav-label">Медиатека</div>
+    <button class="active"><span class="ico">⌂</span>Главная</button>
+    <button id="focusAdd"><span class="ico">＋</span>Добавить трек</button>
+    <button id="showQueue"><span class="ico">≡</span>Очередь</button>
+    <div class="nav-label">Источники</div>
+    <button data-source="youtube"><span class="ico">▶</span>YouTube</button>
+    <button data-source="yandex"><span class="ico">♫</span>Яндекс Музыка</button>
+    <button data-source="vk"><span class="ico">◈</span>VK</button>
+  </div>
+  <div class="side-note">Одна оболочка для разных платформ. Звук: гибридный — прямой аудио-URL или официальный embed-плеер.</div>
+</aside>
+<main>
+  <div class="topbar">
+    <div><div class="eyebrow">Your music, one place</div><h1>Музыка без границ.</h1></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="ext-badge" id="extBadge">Расширение: не обнаружено</span>
+      <div class="status" id="status">● Локальный режим</div>
+    </div>
+  </div>
+  <section class="hero">
+    <div class="panel add-panel" id="addPanel">
+      <h2>Добавить в очередь</h2><p class="sub">Вставь ссылку на трек, видео или официальный embed-код. Либо используй расширение — треки придут автоматически.</p>
+      <div class="form-row">
+        <select id="provider"><option value="auto">Автоопределение</option><option value="youtube">YouTube</option><option value="yandex">Яндекс Музыка</option><option value="vk">VK</option></select>
+        <input id="trackUrl" placeholder="Вставь ссылку на музыку или видео…" autocomplete="off">
+        <button class="primary" id="addBtn">Добавить</button>
+      </div>
+      <div class="hint">YouTube: обычная ссылка или youtu.be · Яндекс: ссылка «Поделиться → HTML-код» · VK: официальный адрес iframe-вставки, если доступен.</div>
+    </div>
+    <div class="panel">
+      <h2>Подключённые источники</h2><p class="sub">Доступность зависит от правил каждого сервиса.</p>
+      <div class="sources">
+        <div class="source"><div class="source-icon">▶</div><strong>YouTube</strong><small>Управляемый iframe-плеер</small></div>
+        <div class="source"><div class="source-icon">♫</div><strong>Яндекс</strong><small>Встроенный плеер / аудио</small></div>
+        <div class="source"><div class="source-icon">◈</div><strong>VK</strong><small>Вставка, если разрешена</small></div>
+      </div>
+    </div>
+  </section>
+  <section class="content">
+    <div class="panel queue-panel" id="queuePanel">
+      <div class="queue-head"><div><h2>Твоя очередь</h2><p class="sub" style="margin:4px 0 0">Треки сохраняются в этом браузере. Расширение добавляет треки автоматически.</p></div>
+        <div style="display:flex;gap:8px"><button class="ghost" id="importBtn">Импорт JSON</button><button class="ghost danger" id="clearBtn">Очистить</button></div>
+      </div>
+      <div class="queue" id="queue"><div class="empty">Очередь пока пуста.<br>Добавь ссылку выше или используй расширение.</div></div>
+    </div>
+    <div class="panel player-panel">
+      <div class="player-head"><div><h2>Сейчас играет</h2><div class="sub" id="playerSource" style="margin:3px 0 0">Источник не выбран</div></div><span class="tag" id="playerTag">READY</span></div>
+      <div class="player-frame" id="playerFrame"><div class="empty"><div class="big">♫</div>Выбери трек из очереди</div></div>
+      <div class="player-foot" id="playerFoot">Для некоторых источников управление воспроизведением остаётся внутри встроенного плеера.</div>
+      <div class="audio-controls" id="audioControls" style="display:none">
+        <button class="ghost" id="audioPlay">▶</button>
+        <input id="audioSeek" type="range" min="0" max="100" value="0">
+        <span id="audioTime" style="font-size:11px;color:var(--muted)">0:00 / 0:00</span>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+<div class="bottom">
+  <div class="now"><b id="nowTitle">Ничего не воспроизводится</b><small id="nowArtist">Добавь трек в очередь</small></div>
+  <div class="controls"><button id="prevBtn" title="Предыдущий">⏮</button><button class="play" id="playBtn" title="Воспроизвести/пауза">▶</button><button id="nextBtn" title="Следующий">⏭</button></div>
+  <div class="volume"><span>VOL</span><input id="volume" type="range" min="0" max="100" value="80"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let queue=JSON.parse(localStorage.getItem('unifiedQueue')||'[]');
+let current=Number(localStorage.getItem('unifiedCurrent')||0);
+let ytPlayer=null;
+let audioEl=null;
+let extConnected=false;
+
+function save(){localStorage.setItem('unifiedQueue',JSON.stringify(queue));localStorage.setItem('unifiedCurrent',String(current))}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2800)}
+function fmt(t){if(!isFinite(t))return'0:00';const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0')}
+
+function parseYouTube(s){try{let u=new URL(s);if(u.hostname.includes('youtu.be'))return u.pathname.slice(1);if(u.hostname.includes('youtube.com'))return u.searchParams.get('v')||u.pathname.split('/').filter(Boolean).pop()}catch{}return null}
+
+function detect(raw,chosen){
+  let s=raw.trim(),src=chosen;
+  if(src==='auto'){if(/youtu\.be|youtube\.com/i.test(s))src='youtube';else if(/music\.yandex\./i.test(s))src='yandex';else if(/vk\.com|vkvideo\.ru|vkontakte\.ru/i.test(s))src='vk';else return null}
+  if(src==='youtube'){let id=parseYouTube(s);if(!id||!/^[\\w-]{11}$/.test(id))return null;return {source:src,url:s,id,title:'YouTube · '+id,createdAt:Date.now()}}
+  if(src==='yandex'){
+    let embed=s.match(/https?:\/\/music\.yandex\.[^"'\\s]+/i);let url=embed?embed[0]:s;if(!/music\.yandex\./i.test(url))return null;
+    if(!url.includes('/iframe/')){let m=url.match(/album\/(\d+)\/track\/(\d+)/);if(m)url=`https://music.yandex.ru/iframe/#track/${m[2]}/${m[1]}`;else return {source:src,url:s,title:'Яндекс Музыка · ссылка',external:true,createdAt:Date.now()}}
+    return {source:src,url,title:'Яндекс Музыка · трек',createdAt:Date.now()}
+  }
+  if(src==='vk'){
+    let match=s.match(/https?:\/\/(?:vk\.com|vkontakte\.ru|vkvideo\.ru)\/[^"'\\s<>]+/i);if(!match)return null;let url=match[0];
+    if(/\/audio/i.test(url))return {source:src,url,title:'VK · открыть на сайте',external:true,createdAt:Date.now()};
+    return {source:src,url,title:'VK · встроенный материал',external:true,createdAt:Date.now()};
+  }
+  return null;
+}
+
+function normalizeTrack(t){
+  // accept extension payloads
+  const src = (t.source||t.provider||'').toLowerCase();
+  let source = src;
+  if(src.includes('youtube')||src==='yt')source='youtube';
+  else if(src.includes('yandex'))source='yandex';
+  else if(src.includes('vk'))source='vk';
+  const item={
+    source,
+    title: t.title || t.name || (source.toUpperCase()+' · трек'),
+    artist: t.artist || t.author || '',
+    url: t.url || t.link || '',
+    audioUrl: t.audioUrl || t.audio || t.streamUrl || '',
+    embedUrl: t.embedUrl || t.embed || '',
+    id: t.id || t.videoId || '',
+    thumbnail: t.thumbnail || t.cover || '',
+    external: !!t.external,
+    createdAt: t.createdAt || Date.now(),
+    fromExt: !!t.fromExt
+  };
+  if(source==='youtube' && !item.id && item.url){item.id=parseYouTube(item.url)||item.id}
+  if(source==='youtube' && item.id && !item.embedUrl){item.embedUrl=`https://www.youtube-nocookie.com/embed/${item.id}`}
+  if(source==='yandex' && item.url && !item.embedUrl && !item.url.includes('/iframe/')){const m=item.url.match(/album\/(\d+)\/track\/(\d+)/);if(m)item.embedUrl=`https://music.yandex.ru/iframe/#track/${m[2]}/${m[1]}`}
+  return item;
+}
+
+function addTrack(item, silent){
+  if(!item||!item.source)return;
+  // dedupe by url/audioUrl/title
+  const key=item.audioUrl||item.url||item.title;
+  if(queue.some(t=>(t.audioUrl||t.url||t.title)===key)) { if(!silent) toast('Уже в очереди.'); return false; }
+  queue.push(item);
+  if(queue.length===1){current=0;render();playCurrent()}else render();
+  save();
+  if(!silent) toast('Добавлено: '+item.title);
+  return true;
+}
+
+function add(){
+  let raw=$('trackUrl').value;if(!raw.trim())return toast('Вставь ссылку.');
+  let item=detect(raw,$('provider').value);if(!item)return toast('Не удалось распознать ссылку. Проверь источник и формат.');
+  addTrack(item,false);
+  $('trackUrl').value='';
+}
+
+function render(){
+  let q=$('queue');q.innerHTML='';
+  if(!queue.length){q.innerHTML='<div class="empty">Очередь пока пуста.<br>Добавь ссылку выше или используй расширение.</div>';$('nowTitle').textContent='Ничего не воспроизводится';$('nowArtist').textContent='Добавь трек в очередь';return}
+  queue.forEach((t,i)=>{let row=document.createElement('div');row.className='track'+(i===current?' current':'');
+    let info=document.createElement('div');info.className='track-info';let b=document.createElement('b');b.textContent=t.title+(t.artist?' — '+t.artist:'');let sm=document.createElement('small');sm.textContent=t.source.toUpperCase()+(t.fromExt?' · ext':'');info.append(b,sm);
+    let tag=document.createElement('span');tag.className='tag';tag.textContent=t.source.toUpperCase();
+    let play=document.createElement('button');play.textContent='▶';play.title='Воспроизвести';play.onclick=()=>{current=i;save();render();playCurrent()};
+    let del=document.createElement('button');del.textContent='×';del.title='Удалить';del.onclick=()=>{queue.splice(i,1);if(current>=queue.length)current=Math.max(0,queue.length-1);save();render();if(queue.length)playCurrent();else {$('playerFrame').innerHTML='<div class="empty"><div class="big">♫</div>Выбери трек из очереди</div>';$('audioControls').style.display='none'}};
+    row.append(info,tag,play,del);q.append(row)});
+  let t=queue[current];$('nowTitle').textContent=t?.title||'Ничего не воспроизводится';$('nowArtist').textContent=(t?.artist?t.artist+' · ':'')+ (t?.source?.toUpperCase()||'');
+}
+
+function stopAudio(){if(audioEl){audioEl.pause();audioEl.src='';audioEl=null}$('audioControls').style.display='none'}
+
+function playCurrent(){
+  let t=queue[current];if(!t)return;
+  $('playerSource').textContent=t.source.toUpperCase();$('playerTag').textContent='LOADING';
+  $('playerFrame').innerHTML='';stopAudio();
+  // hybrid: direct audio URL
+  if(t.audioUrl){
+    audioEl=document.createElement('audio');audioEl.controls=false;audioEl.src=t.audioUrl;audioEl.volume=$('volume').value/100;
+    audioEl.addEventListener('loadedmetadata',()=>{$('playerTag').textContent='READY';updateAudioTime()});
+    audioEl.addEventListener('timeupdate',updateAudioTime);
+    audioEl.addEventListener('ended',()=>next());
+    audioEl.addEventListener('error',()=>{ $('playerTag').textContent='ERROR'; toast('Не удалось воспроизвести аудио. Открываю источник.'); });
+    $('playerFrame').append(audioEl);
+    $('audioControls').style.display='flex';
+    audioEl.play().catch(()=>{$('playerTag').textContent='PAUSED'});
+    $('playerTag').textContent='PLAYING';
+    $('playerFoot').textContent='Гибридный режим: прямой аудио-URL. Управление через панель ниже.';
+  } else if(t.source==='youtube' && (t.id||t.url)){
+    const id=t.id||parseYouTube(t.url);
+    let holder=document.createElement('div');holder.id='yt-player';$('playerFrame').append(holder);
+    if(window.YT&&YT.Player){ytPlayer=new YT.Player('yt-player',{width:'100%',height:'240',videoId:id,playerVars:{playsinline:1,rel:0},events:{onReady:()=>{$('playerTag').textContent='READY';ytPlayer.setVolume(Number($('volume').value))},onStateChange:e=>{$('playerTag').textContent=e.data===1?'PLAYING':e.data===2?'PAUSED':e.data===0?'ENDED':'READY';if(e.data===0)next()}}})}
+    else {$('playerFrame').innerHTML=`<iframe title="YouTube player" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?enablejsapi=1&playsinline=1" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" allowfullscreen></iframe>`;$('playerTag').textContent='EMBED'}
+    $('playerFoot').textContent='YouTube управляется встроенным плеером.';
+  } else if(t.source==='yandex' && (t.embedUrl||t.url)){
+    const src=t.embedUrl||t.url;
+    let frame=document.createElement('iframe');frame.title='Яндекс Музыка';frame.src=src;frame.allow='autoplay';frame.loading='lazy';$('playerFrame').append(frame);$('playerTag').textContent='EMBED';$('playerFoot').textContent='Управление воспроизведением выполняется внутри виджета Яндекс Музыки.';
+  } else if(t.embedUrl){
+    let frame=document.createElement('iframe');frame.title='Плеер';frame.src=t.embedUrl;frame.allow='autoplay';frame.loading='lazy';$('playerFrame').append(frame);$('playerTag').textContent='EMBED';$('playerFoot').textContent='Встроенный плеер источника.';
+  } else {
+    $('playerFrame').innerHTML='<div class="empty"><div class="big">↗</div><b>Для этого материала нет подтверждённого embed-адреса</b><p>Открой его на стороне сервиса. Если сервис предоставляет HTML-код вставки, добавь именно адрес src из iframe.</p><button class="primary" id="openExternal" style="height:40px;margin-top:8px">Открыть источник</button></div>';
+    const oe=$('openExternal'); if(oe) oe.onclick=()=>window.open(t.url||t.audioUrl,'_blank','noopener,noreferrer');
+    $('playerTag').textContent='EXTERNAL';$('playerFoot').textContent='Некоторые сервисы не предоставляют публичный embed. Не извлекаем защищённый аудиопоток.';
+  }
+  save();render();
+}
+
+function updateAudioTime(){if(!audioEl)return;const cur=audioEl.currentTime,dur=audioEl.duration||0;$('audioSeek').value=dur? (cur/dur*100):0;$('audioTime').textContent=fmt(cur)+' / '+fmt(dur)}
+$('audioSeek').oninput=e=>{if(audioEl&&audioEl.duration)audioEl.currentTime=audioEl.duration*Number(e.target.value)/100};
+$('audioPlay').onclick=()=>{if(!audioEl)return;if(audioEl.paused)audioEl.play();else audioEl.pause()};
+
+function next(){if(!queue.length)return;current=(current+1)%queue.length;save();render();playCurrent()}
+function prev(){if(!queue.length)return;current=(current-1+queue.length)%queue.length;save();render();playCurrent()}
+
+$('addBtn').onclick=add;$('trackUrl').addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+$('nextBtn').onclick=next;$('prevBtn').onclick=prev;
+$('playBtn').onclick=()=>{
+  let t=queue[current];if(!t)return toast('Очередь пуста.');
+  if(audioEl){audioEl.paused?audioEl.play():audioEl.pause();return}
+  if(t.source==='youtube'&&ytPlayer?.playVideo){let state=ytPlayer.getPlayerState();state===1?ytPlayer.pauseVideo():ytPlayer.playVideo()}else playCurrent()
+};
+$('clearBtn').onclick=()=>{queue=[];current=0;save();render();$('playerFrame').innerHTML='<div class="empty"><div class="big">♫</div>Выбери трек из очереди</div>';$('playerTag').textContent='READY';$('playerSource').textContent='Источник не выбран';$('audioControls').style.display='none';stopAudio()};
+$('focusAdd').onclick=()=>$('trackUrl').focus();$('showQueue').onclick=()=>$('queuePanel').scrollIntoView({behavior:'smooth'});
+document.querySelectorAll('[data-source]').forEach(b=>b.onclick=()=>{$('provider').value=b.dataset.source;$('trackUrl').focus()});
+$('volume').oninput=e=>{if(ytPlayer?.setVolume)ytPlayer.setVolume(Number(e.target.value));if(audioEl)audioEl.volume=Number(e.target.value)/100};
+
+// Import JSON
+$('importBtn').onclick=()=>{
+  const txt=prompt('Вставь JSON-массив треков:');
+  if(!txt)return;
+  try{const arr=JSON.parse(txt);arr.forEach(t=>addTrack(normalizeTrack(t),true));toast('Импортировано: '+arr.length)}catch(e){toast('Неверный JSON')}
+};
+
+// Extension bridge
+function setExtStatus(on){extConnected=on;const b=$('extBadge');b.textContent=on?'Расширение: подключено':'Расширение: не обнаружено';b.className='ext-badge'+(on?' on':'');$('status').textContent=on?'● Расширение подключено':'● Локальный режим';$('status').className='status'+(on?' ok':'')}
+window.addEventListener('message',ev=>{
+  const d=ev.data;if(!d||d.source!=='ump-extension')return;
+  if(d.type==='hello'){setExtStatus(true)}
+  if(d.type==='track'||d.type==='tracks'){
+    const list=Array.isArray(d.tracks)?d.tracks:[d.track].filter(Boolean);
+    list.forEach(t=>addTrack(normalizeTrack(t),true));
+    if(list.length) toast('Получено от расширения: '+list.length);
+  }
+  if(d.type==='clear'){queue=[];current=0;save();render()}
+});
+// announce readiness
+function announce(){window.postMessage({source:'ump-page',type:'ready'},'*');}
+setInterval(announce,1500);announce();
+
+// listen for BroadcastChannel too
+try{const bc=new BroadcastChannel('ump');bc.onmessage=e=>{const d=e.data;if(d&&d.source==='ump-extension'){window.postMessage(d,'*')}}}catch{}
+
+render();if(queue.length){current=Math.min(current,queue.length-1);render();playCurrent()}
+const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.append(tag);
+window.onYouTubeIframeAPIReady=()=>{if(queue[current]?.source==='youtube')playCurrent()};
+</script>
+</body>
+</html>
